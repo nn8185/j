@@ -1,165 +1,20 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pont Téléphone - Ordinateur & QR Code</title>
-    <!-- Inclusion de la bibliothèque QRCode.js pour générer le QR code dynamiquement -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background-color: #0f172a;
-            color: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        header {
-            margin-bottom: 30px;
-            text-align: center;
-        }
-        h1 {
-            font-size: 2.2rem;
-            color: #38bdf8;
-            margin-bottom: 10px;
-        }
-        p {
-            color: #94a3b8;
-            font-size: 1rem;
-        }
-        .container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 30px;
-            justify-content: center;
-            width: 100%;
-            max-width: 900px;
-        }
-        .card {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            padding: 25px;
-            flex: 1;
-            min-width: 300px;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-        .card h2 {
-            font-size: 1.4rem;
-            margin-bottom: 15px;
-            color: #e2e8f0;
-        }
-        #qrcode {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        input, textarea, button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background-color: #0f172a;
-            color: white;
-            font-size: 1rem;
-        }
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #38bdf8;
-        }
-        button {
-            background-color: #0284c7;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background-color: #0ea5e9;
-        }
-        .status-box {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 6px;
-            background-color: #334155;
-            width: 100%;
-            font-size: 0.9rem;
-            word-break: break-all;
-        }
-    </style>
-</head>
-<body>
+<button onclick="shareScreen()">Partager mon écran</button>
 
-    <header>
-        <h1>Passerelle Téléphone ⇄ Ordinateur</h1>
-        <p>Scanne le QR Code pour connecter ton mobile à cette page web</p>
-    </header>
-
-    <div class="container">
-        <!-- Section QR Code -->
-        <div class="card">
-            <h2>1. Scanne pour te connecter</h2>
-            <p>Pointe l'appareil photo de ton téléphone vers ce code :</p>
-            <div id="qrcode"></div>
-            <div class="status-box" id="current-url">Lien actuel : Chargement...</div>
-        </div>
-
-        <!-- Section Interaction / Envoi vers le PC -->
-        <div class="card">
-            <h2>2. Contrôle & Messages</h2>
-            <p>Envoie une note, un lien ou une info de ton téléphone vers l'ordi :</p>
-            <textarea id="message-input" rows="3" placeholder="Écris un message ou colle un lien ici..."></textarea>
-            <button onclick="envoyerAuPc()">Envoyer au PC</button>
-            <div class="status-box" id="received-display">
-                <strong>Dernière action reçue :</strong> Aucun message pour l'instant.
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Récupère l'URL actuelle de la page (qu'elle soit locale ou sur Render/GitHub)
-        const currentUrl = window.location.href;
-        document.getElementById('current-url').innerText = "Lien : " + currentUrl;
-
-        // Génération automatique du QR Code avec l'URL de la page
-        new QRCode(document.getElementById("qrcode"), {
-            text: currentUrl,
-            width: 180,
-            height: 180,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
+<script>
+async function shareScreen() {
+    try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: true
         });
 
-        // Fonction simulée pour envoyer des données
-        function envoyerAuPc() {
-            const texte = document.getElementById('message-input').value;
-            if (texte.trim() !== "") {
-                document.getElementById('received-display').innerHTML = `<strong>Reçu :</strong> ${texte}`;
-                alert("Message transmis avec succès !");
-                document.getElementById('message-input').value = "";
-            } else {
-                alert("Écris d'abord un message !");
-            }
-        }
-    </script>
+        const video = document.createElement("video");
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.style.width = "80%";
 
-</body>
-</html>
+        document.body.appendChild(video);
+    } catch (err) {
+        alert("Partage d'écran refusé.");
+    }
+}
+</script>
