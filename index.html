@@ -1,20 +1,54 @@
-<button onclick="shareScreen()">Partager mon écran</button>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Partage d'écran WebRTC</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+video {
+    width: 80%;
+    border: 1px solid #ccc;
+}
+button {
+    padding: 10px 20px;
+    margin: 10px;
+}
+</style>
+</head>
+<body>
+
+<h1>Partage d'écran</h1>
+
+<button onclick="startShare()">
+Partager mon écran
+</button>
+
+<video id="screenVideo" autoplay playsinline></video>
 
 <script>
-async function shareScreen() {
+async function startShare() {
     try {
         const stream = await navigator.mediaDevices.getDisplayMedia({
-            video: true
+            video: true,
+            audio: false
         });
 
-        const video = document.createElement("video");
-        video.srcObject = stream;
-        video.autoplay = true;
-        video.style.width = "80%";
+        document.getElementById('screenVideo').srcObject = stream;
 
-        document.body.appendChild(video);
-    } catch (err) {
-        alert("Partage d'écran refusé.");
+        stream.getVideoTracks()[0].addEventListener('ended', () => {
+            alert("Le partage d'écran a été arrêté.");
+        });
+
+    } catch (error) {
+        alert("Partage refusé ou annulé.");
+        console.error(error);
     }
 }
 </script>
+
+</body>
+</html>
